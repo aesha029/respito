@@ -2,25 +2,42 @@
 require_once('../classes/database.php');
 $con = new database();
 
+$borrowerCreateStatus = null;
+$borrowerCreateMessage = '';
+
 if (isset($_POST['add_borrower'])){
   //firstname, lastname, email, phone, member_since, is_active, temp_password
   
-  $firstname = $_POST['borrower_firstname'];
-  $lastname = $_POST['borrower_lastname'];
+  $borrower_firstname = $_POST['borrower_firstname'];
+  $borrower_lastname = $_POST['borrower_lastname'];
   $email = $_POST['borrower_email'];
-  $phone = $_POST['borrower_phone'];
-  $member_since = $_POST['member_since'];
+  $borrower_phone_number = $_POST['borrower_phone_number'];
+  $borrower_member_since = $_POST['borrower_member_since'];
   $is_active = $_POST['is_active'];
   $temp_password = $_POST['temp_password'];
-
-  $password_hash = password_hash($temp_password, PASSWORD_DEFAULT);
-
-  $user_id = $con->insertUser($email, $password_hash, $is_active);
-
   
-  
+  try{
+//2. Hashed the password
+$password_hash = password_hash($temp_password, PASSWORD_DEFAULT);
+//3. Insert intp users table and get a new user_id
+$user_id = $con->insertUser($email, $password_hash, $is_active);
+//4. Insert into borrowers table and get a new borrower_id
+$borrower_id = $con->insertBorrowers($email, $borrower_firstname, $borrower_lastname, $borrower_phone_number, $borrower_member_since, $is_active);
+//5. Inser into borroweruser mapping (linking) table
+$bu_id = $con->insertBorroweruser($user_id, $borrower_id);
 
+$borrowerCreateStatus = 'success';
+$borrowerCreateMessage = 'Borrower created successfully';
+
+}catch(Exception $e){
+ 
+$borrowerCreateStatus = 'error';
+$borrowerCreateMessage = 'Error creating borrower';
+  }
 }
+
+  
+
 ?>
 
 <!doctype html>
@@ -32,6 +49,7 @@ if (isset($_POST['add_borrower'])){
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="../assets/css/style.css">
   <link rel ="stylesheet" href="../bootstrap-5.3.3-dist/css/bootstrap.css">
+  <link rel = "stylesheet" href ="../sweetalert/dist/sweetalert2.css">
 </head>
 <body>
 <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
@@ -142,11 +160,11 @@ if (isset($_POST['add_borrower'])){
                 </div>
                 <div class="col-12">
                   <label class="form-label">Mobile Number</label>
-                  <input class="form-control" name="borrower_phone" placeholder="09xxxxxxxxx" required>
+                  <input class="form-control" name="borrower_phone_number" placeholder="09xxxxxxxxx" required>
                 </div>
                 <div class="col-12 col-md-6">
                   <label class="form-label">Member Since</label>
-                  <input class="form-control" name="member_since" type="date" required>
+                  <input class="form-control" name="borrower_member_since" type="date" required>
                 </div>
                 <div class="col-12 col-md-6">
                   <label class="form-label">Active</label>
@@ -259,5 +277,29 @@ if (isset($_POST['add_borrower'])){
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src = "../bootstrap-5.3.3-dist/js/bootstrap.bundle.min.js"></script>
+<script src = "../sweetalert/dist/sweetalert2.js"></script>
+<script>
+const createStatus = <?php echo json_encode ($borrowerCreateStatus) ?>;
+const createMessage = <?php echo json_encode ($borrowerCreateMessage) ?>;
+
+if (createStatus == 'success'){
+  Swal.fire({
+    icon: 'success',
+    title: 'Success',
+    text: createMessage,
+    confirmButtonText: 'Ok'
+  });
+
+}else if (createStatus == 'error'){
+  Swal.fire({
+    icon: 'error',
+    title: 'Error',
+    text: createMessage,
+    confirmButtonText: 'Ok'
+  });
+
+}
+</script>
 </body>
 </html>
