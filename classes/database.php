@@ -3,7 +3,7 @@
 class database{
     function opencon():PDO{
         return new PDO("mysql:host=localhost;
-        dbname=respito_dbs",
+        dbname=dbs_respito",
         username:"root",
         password: "");
 
@@ -66,6 +66,32 @@ class database{
         }
 
     }
+
+    function viewborrowers(){
+        $con = $this->opencon();
+        return $con->query ("SELECT * FROM borrowers")->fetchAll();
+    }
+
+    function insertBorrowerAddress($borrower_id, $ba_house_number, $ba_street, $ba_barangay, $ba_city, $ba_province, $ba_postal_code, $is_primary){
+         $con = $this->opencon();
+        try{
+            $con->beginTransaction();
+            $stmt = $con->prepare("INSERT INTO BorrowerAddress(borrower_id, ba_house_number, ba_street, ba_barangay, ba_city, ba_province, ba_postal_code, is_primary)
+            VALUES(?,?,?,?,?,?,?,?) ");
+            $stmt->execute([$borrower_id, $ba_house_number, $ba_street, $ba_barangay, $ba_city, $ba_province, $ba_postal_code, $is_primary]);
+            $ba_id = $con->lastInsertId();
+            $con->commit();
+            return $ba_id;
+
+        } catch(PDOException $e){
+            if($con->inTransaction()){
+                $con->rollBack();
+            }
+            throw $e;
+        }
+
+    }
+
 }
 ?>
 

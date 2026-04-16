@@ -1,3 +1,24 @@
+<?php
+require_once('../classes/database.php');
+$con = new database();
+
+$borrowerCreateStatus = null;
+$borrowerCreateMessage = '';
+
+if (isset($_POST['addbooks'])){
+  //borrower_id, house number, street, brgy, city, province, postal code
+
+  
+  $borrower_id = $_POST ['borrower_id'];
+  $ba_house_number = $_POST['ba_house_number'];
+  $ba_street = $_POST['ba_street'];
+  $ba_barangay = $_POST['ba_barangay'];
+  $ba_city = $_POST['ba_city'];
+  $ba_province = $_POST['ba_province'];
+  $ba_postal_code = $_POST['ba_postal_code'];
+  $is_primary = $_POST['is_primary'];
+
+
 <!doctype html>
 <html lang="en">
 <head>

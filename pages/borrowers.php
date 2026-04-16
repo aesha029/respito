@@ -15,7 +15,7 @@ if (isset($_POST['add_borrower'])){
   $borrower_member_since = $_POST['borrower_member_since'];
   $is_active = $_POST['is_active'];
   $temp_password = $_POST['temp_password'];
-  
+
   try{
 //2. Hashed the password
 $password_hash = password_hash($temp_password, PASSWORD_DEFAULT);
@@ -32,11 +32,39 @@ $borrowerCreateMessage = 'Borrower created successfully';
 }catch(Exception $e){
  
 $borrowerCreateStatus = 'error';
-$borrowerCreateMessage = 'Error creating borrower';
+$borrowerCreateMessage = $e->getMessage();
   }
 }
 
+if (isset($_POST['addborroweraddress'])){
+  //borrower_id, house number, street, brgy, city, province, postal code
+
   
+  $borrower_id = $_POST ['borrower_id'];
+  $ba_house_number = $_POST['ba_house_number'];
+  $ba_street = $_POST['ba_street'];
+  $ba_barangay = $_POST['ba_barangay'];
+  $ba_city = $_POST['ba_city'];
+  $ba_province = $_POST['ba_province'];
+  $ba_postal_code = $_POST['ba_postal_code'];
+  $is_primary = $_POST['is_primary'];
+
+  try{
+    $ba_id = $con->insertBorrowerAddress($borrower_id, $ba_house_number, $ba_street, $ba_barangay, $ba_city, $ba_province, $ba_postal_code, $is_primary);
+
+    $borrowerCreateStatus = 'success';
+    $borrowerCreateMessage = 'Borrower address created successfully';
+    }
+  catch (Exception $e){
+
+  throw $e;
+ 
+$borrowerCreateStatus = 'error';
+$borrowerCreateMessage = $e->getMessage();
+  }
+} 
+
+
 
 ?>
 
@@ -196,13 +224,20 @@ $borrowerCreateMessage = 'Error creating borrower';
             <form action="#" method="POST" class="row g-2">
               <div class="col-12">
                 <label class="form-label">Borrower</label>
+
                 <select class="form-select" name="borrower_id" required>
-                  <option value="">Select borrower</option>
-                  <option value="1">Juan Dela Cruz</option>
-                  <option value="2">Maria Santos</option>
-                  <option value="3">Mark Reyes</option>
-                  <option value="4">Ana Bautista</option>
-                  <option value="6">Grace Mendoza</option>
+                  <option value= ""> Select Borrowers </option>
+                  <?php
+                  
+                  $allborrowers = $con->viewborrowers();
+                  foreach ($allborrowers as $borrower){
+                      echo '<option value = "'.$borrower['borrower_id'] .'">'. '['.$borrower['borrower_id'].'] '.$borrower['borrower_firstname'].' '.$borrower['borrower_lastname'].' </option>';
+
+                    }
+                  ?>
+
+                  
+
                 </select>
               </div>
               <div class="col-6">
@@ -237,7 +272,7 @@ $borrowerCreateMessage = 'Error creating borrower';
                 </select>
               </div>
               <div class="col-12">
-                <button class="btn btn-outline-primary w-100" type="submit">Add Address</button>
+                <button name = "addborroweraddress" class ="btn btn-outline-primary w-100" type="submit">Add Address</button>
               </div>
             </form>
           </div>
